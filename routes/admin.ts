@@ -6,7 +6,7 @@ import { currentUser, isAdmin } from "../utilities/authMiddleware.ts";
 import { HttpError } from "../utilities/errors.ts";
 import { publicUser } from "../utilities/serialize.ts";
 import type { AdminUsersResponse, OkResponse } from "../shared/types.ts";
-import type { ChatServer } from "../server.ts";
+import type { ChatServer } from "../app.ts";
 
 const router = Router();
 

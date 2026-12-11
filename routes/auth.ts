@@ -14,7 +14,7 @@ import {
 } from "../utilities/validation.ts";
 import { createRateLimiter } from "../utilities/rateLimit.ts";
 import type { MeResponse, OkResponse, UserResponse } from "../shared/types.ts";
-import type { ChatServer } from "../server.ts";
+import type { ChatServer } from "../app.ts";
 
 const router = Router();
 
