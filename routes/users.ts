@@ -1,14 +1,19 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import User, { type UserDocument } from "../models/User.ts";
+import Message from "../models/Message.ts";
+import Report from "../models/Report.ts";
 import { currentUser, isAuth } from "../utilities/authMiddleware.ts";
 import { HttpError } from "../utilities/errors.ts";
 import { publicUser } from "../utilities/serialize.ts";
-import { hasLiked, relationship } from "../utilities/connections.ts";
+import { areConnected, hasLiked, relationship } from "../utilities/connections.ts";
 import { EARTH_RADIUS_MILES, rankMatches } from "../utilities/matching.ts";
+import { parseReport, REPORTED_MESSAGES } from "../utilities/moderation.ts";
+import { createRateLimiter } from "../utilities/rateLimit.ts";
 import type {
 	LikeResponse,
 	MatchesResponse,
+	OkResponse,
 	UserProfileResponse,
 	UsersResponse
 } from "../shared/types.ts";
@@ -17,6 +22,8 @@ const router = Router();
 
 const MAX_DISTANCE_MILES = 50;
 
+// at most 20 reports per hour per user
+const reportLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 20 });
 // Demo mode matches everyone, wherever they are (handy for showing the app
 // off when there are only a few accounts)
 const isDemoMode = () => process.env.DEMO_MODE === "true";
@@ -161,6 +168,62 @@ router.post("/users/:id/like", async (req, res) => {
 	if (result.matchedCount === 0) throw new HttpError(404, "User not found.");
 
 	res.json({ connected: hasLiked(me, req.params.id) } satisfies LikeResponse);
+});
+
+// Stop being friends. Both likes are removed: one left behind would
+// turn into a new friend request. The messages are kept but locked, and come
+// back if the two become friends again.
+router.delete("/connections/:id", async (req, res) => {
+	const me = currentUser(req);
+	const friend = await User.findById(req.params.id).select("likedBy");
+	if (!friend) throw new HttpError(404, "User not found.");
+	if (!areConnected(me, friend)) {
+		throw new HttpError(400, "You aren't friends with this person.");
+	}
+
+	await Promise.all([
+		User.updateOne({ _id: me._id }, { $pull: { likedBy: friend._id } }),
+		User.updateOne({ _id: friend._id }, { $pull: { likedBy: me._id } })
+	]);
+
+	res.json({ ok: true } satisfies OkResponse);
+});
+
+// Report someone to the admins. They don't have to be a friend: a profile can
+// be reported too, and so can someone who ended the friendship after being
+// abusive.
+router.post("/users/:id/report", async (req, res) => {
+	const me = currentUser(req);
+	if (me.id === req.params.id) throw new HttpError(400, "You can't report yourself.");
+	const { reason, details } = parseReport(req.body);
+	if (!reportLimiter.hit(me.id)) {
+		throw new HttpError(429, "Too many reports. Please try again later.");
+	}
+	const other = await User.findById(req.params.id).select("_id");
+	if (!other) throw new HttpError(404, "User not found.");
+
+	const messages = await Message.find({
+		$or: [
+			{ sender: me._id, recipient: other._id },
+			{ sender: other._id, recipient: me._id }
+		]
+	})
+		.sort({ createdAt: -1 })
+		.limit(REPORTED_MESSAGES)
+		.select("_id");
+
+	// "upsert": update my open report about this person, or create one.
+	// Reporting again ADDS messages, so earlier evidence isn't lost.
+	await Report.updateOne(
+		{ reporter: me._id, reported: other._id, status: "open" },
+		{
+			$set: { reason, details },
+			$addToSet: { messageIds: { $each: messages.map((m) => m._id) } }
+		},
+		{ upsert: true }
+	);
+
+	res.status(201).json({ ok: true } satisfies OkResponse);
 });
 
 export default router;
