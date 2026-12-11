@@ -17,24 +17,24 @@ export default function Connections() {
 		conversations.find((c) => c.user.id === userId)?.unreadCount || 0;
 
 	return (
-		<div className="main-wrapper">
-			<h1 className="title">My Friends</h1>
+		<div className="page">
+			<h1 className="title">My friends</h1>
 			<ErrorMessage>{error}</ErrorMessage>
 			{data?.users.length === 0 && (
-				<h2 className="subtitle">
-					No connections yet.{" "}
-					<Link to="/meet" className="default-text-color">
+				<p className="lead">
+					No friends here yet.{" "}
+					<Link to="/meet">
 						Find some friends!
 					</Link>
-				</h2>
+				</p>
 			)}
-			<div className="friends-container">
+			<div className="card-grid">
 				{data?.users.map((user) => (
 					<UserCard key={user.id} user={user}>
-						<Link className="btn-card btn-primary" to={`/chat/${user.id}`}>
+						<Link className="btn btn-primary" to={`/chat/${user.id}`}>
 							Chat
 							{unreadFrom(user.id) > 0 && (
-								<span className="unread-badge">{unreadFrom(user.id)}</span>
+								<span className="badge">{unreadFrom(user.id)}</span>
 							)}
 						</Link>
 					</UserCard>

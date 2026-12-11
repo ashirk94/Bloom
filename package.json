@@ -11,9 +11,12 @@
     "dev:client": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
     "start": "node server.ts",
-    "typecheck": "tsc && npm run typecheck --workspace client",
+    "typecheck": "tsc && tsc -p e2e && npm run typecheck --workspace client",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && playwright test",
+    "benchmark": "node scripts/benchmark.ts",
     "migrate": "node scripts/migrate.ts"
   },
   "engines": {
@@ -32,6 +35,7 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
@@ -39,8 +43,16 @@
     "@types/node": "^22.20.5",
     "@types/passport": "^1.0.17",
     "@types/passport-local": "^1.0.38",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.0.7",
+    "mongodb-memory-server": "^12.0.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

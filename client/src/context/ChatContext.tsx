@@ -96,6 +96,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 			}
 		});
 
+		// the deleted message may have been an unread one, counted in the badge
+		connection.on("message-deleted", () => {
+			refreshConversations();
+		});
+
 		return () => {
 			connection.disconnect();
 			setSocket(null);

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api";
 import { useSignedInUser } from "../context/AuthContext";
 import type { UserResponse } from "../types";
+import Breadcrumbs from "../components/Breadcrumbs";
 import { ErrorMessage, SuccessMessage } from "../components/Message";
 
 const MAX_LENGTH = 500;
@@ -33,28 +34,31 @@ export default function EditBio() {
 	};
 
 	return (
-		<div className="main-wrapper">
-			<h1 className="title">My Bio</h1>
-			<SuccessMessage>{success}</SuccessMessage>
-			<ErrorMessage>{error}</ErrorMessage>
-			<form onSubmit={handleSubmit}>
-				<label htmlFor="bio">Tell people a little about yourself</label>
-				<br />
-				<textarea
-					id="bio"
-					maxLength={MAX_LENGTH}
-					value={bio}
-					onChange={(event) => setBio(event.target.value)}
-				/>
-				<div>
-					{bio.length} / {MAX_LENGTH}
+		<div className="page">
+			<Breadcrumbs parents={[{ label: "Profile", to: "/profile" }]} current="Edit bio" />
+			<h1 className="title">Your bio</h1>
+			<form className="panel form" onSubmit={handleSubmit}>
+				<div className="field">
+					<label htmlFor="bio">Tell people a little about yourself</label>
+					<textarea
+						id="bio"
+						rows={6}
+						maxLength={MAX_LENGTH}
+						value={bio}
+						onChange={(event) => setBio(event.target.value)}
+					/>
+					<span className="muted">
+						{bio.length} / {MAX_LENGTH}
+					</span>
 				</div>
+				<SuccessMessage>{success}</SuccessMessage>
+				<ErrorMessage>{error}</ErrorMessage>
 				<div className="btn-group">
 					<Link to="/profile" className="btn btn-secondary">
-						Back to Profile
+						Back to profile
 					</Link>
 					<button type="submit" className="btn btn-primary" disabled={saving}>
-						{saving ? "Saving..." : "Update Bio"}
+						{saving ? "Saving..." : "Save bio"}
 					</button>
 				</div>
 			</form>

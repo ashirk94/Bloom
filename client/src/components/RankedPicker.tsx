@@ -38,14 +38,14 @@ export default function RankedPicker({ options, value, onChange, max = 5 }: Rank
 	const full = value.length >= max;
 
 	return (
-		<div className="interests-grid">
+		<div className="picker">
 			{options.map((option) => {
 				const index = value.indexOf(option.name);
 				const selected = index !== -1;
 				return (
 					<label
 						key={option.name}
-						className={`interest-item${selected ? " selected" : ""}`}
+						className={`picker-item${selected ? " selected" : ""}`}
 					>
 						<input
 							type="checkbox"
@@ -53,11 +53,10 @@ export default function RankedPicker({ options, value, onChange, max = 5 }: Rank
 							disabled={!selected && full}
 							onChange={() => toggle(option.name)}
 						/>
-						<span className="item-content">
+						<span className="picker-name">
 							{option.emoji} {option.name}
 						</span>
 						<select
-							className="rank-select"
 							aria-label={`Rank for ${option.name}`}
 							disabled={!selected}
 							value={selected ? index : ""}

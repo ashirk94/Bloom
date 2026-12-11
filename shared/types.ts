@@ -67,7 +67,7 @@ export interface Match {
 	compatibility: number;
 	sharedInterests: string[];
 	sharedValues: string[];
-	distanceKm: number | null;
+	distanceMiles: number | null;
 }
 
 // ---------- API responses, one per route ----------
@@ -85,6 +85,9 @@ export interface OptionsResponse {
 	maxRanked: number;
 	interests: Option[];
 	values: Option[];
+	reportReasons: string[];
+	// how many messages a report shares with the admins
+	reportedMessages: number;
 }
 export interface UsersResponse {
 	users: PublicUser[];
@@ -95,6 +98,25 @@ export interface AdminUser extends PublicUser {
 }
 export interface AdminUsersResponse {
 	users: AdminUser[];
+	openReports: number;
+}
+export interface AdminReport {
+	id: string;
+	reporterName: string;
+	reportedId: string;
+	reportedName: string;
+	reason: string;
+	details: string;
+	createdAt: string;
+}
+export interface AdminReportsResponse {
+	reports: AdminReport[];
+}
+export interface AdminReportResponse {
+	report: AdminReport;
+	messages: PublicMessage[];
+	// how many earlier reports about the same person were resolved
+	resolvedReports: number;
 }
 export interface MatchesResponse {
 	needsLocation: boolean;
@@ -132,6 +154,8 @@ export type SendMessageResult = { ok: true } | { ok: false; error: string };
 // events the server sends to browsers
 export interface ServerToClientEvents {
 	message: (message: PublicMessage) => void;
+	// an admin removed a message; carries its id
+	"message-deleted": (messageId: string) => void;
 }
 
 // events browsers send to the server

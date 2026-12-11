@@ -6,7 +6,6 @@ interface LikeButtonProps {
 	userId: string;
 	label: string;
 	doneLabel: string;
-	className?: string;
 	// the `?` makes it optional: called with the answer once it worked
 	onDone?: (result: LikeResponse) => void;
 }
@@ -19,7 +18,6 @@ export default function LikeButton({
 	userId,
 	label,
 	doneLabel,
-	className = "btn btn-primary",
 	onDone
 }: LikeButtonProps) {
 	// a "union" of the four allowed strings; any other value is an error
@@ -38,7 +36,7 @@ export default function LikeButton({
 
 	if (status === "done") {
 		return (
-			<button className={`${className} btn-liked`} disabled>
+			<button className="btn btn-secondary" disabled>
 				{doneLabel}
 			</button>
 		);
@@ -46,7 +44,7 @@ export default function LikeButton({
 
 	return (
 		<button
-			className={className}
+			className="btn btn-primary"
 			onClick={handleClick}
 			disabled={status === "sending"}
 		>

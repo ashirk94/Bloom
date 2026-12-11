@@ -25,7 +25,7 @@ const BEST_POSSIBLE = RANK_WEIGHTS.reduce((sum, w) => sum + w * w, 0); // 55
 const SIMILARITY_SHARE = 0.85; // how much of the final score is compatibility
 const PROXIMITY_SHARE = 0.15; // how much is being close by
 
-const EARTH_RADIUS_KM = 6371;
+export const EARTH_RADIUS_MILES = 3958.8;
 
 // A "tuple": an array with exactly two numbers, in this order
 export type Coordinates = [longitude: number, latitude: number];
@@ -54,11 +54,11 @@ export interface MatchScore {
 // the tests pass objects with a `name` and can read `match.candidate.name`.
 export interface RankedMatch<T> extends MatchScore {
 	candidate: T;
-	distanceKm: number | null;
+	distanceMiles: number | null;
 }
 
 export interface RankOptions {
-	maxDistanceKm?: number;
+	maxDistanceMiles?: number;
 	ignoreDistance?: boolean;
 	limit?: number;
 }
@@ -67,9 +67,9 @@ export interface RankOptions {
 // with noUncheckedIndexedAccess TypeScript can't know that, hence the `?? 0`.
 const weight = (rank: number): number => RANK_WEIGHTS[rank] ?? 0;
 
-// Great-circle distance between two [longitude, latitude] points, in km
+// Great-circle distance between two [longitude, latitude] points, in miles
 // (the haversine formula)
-export function distanceKm([lon1, lat1]: Coordinates, [lon2, lat2]: Coordinates): number {
+export function distanceMiles([lon1, lat1]: Coordinates, [lon2, lat2]: Coordinates): number {
 	const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 	const dLat = toRadians(lat2 - lat1);
 	const dLon = toRadians(lon2 - lon1);
@@ -78,7 +78,7 @@ export function distanceKm([lon1, lat1]: Coordinates, [lon2, lat2]: Coordinates)
 		Math.cos(toRadians(lat1)) *
 			Math.cos(toRadians(lat2)) *
 			Math.sin(dLon / 2) ** 2;
-	return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
+	return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(a));
 }
 
 // Compares two ranked lists.
@@ -101,12 +101,12 @@ export function rankedOverlap(mine: string[] = [], theirs: string[] = []): Overl
 }
 
 // Scores one candidate against `me`.
-// distance is in km, or null when it is unknown / not being used.
+// distance is in miles, or null when it is unknown / not being used.
 export function scoreMatch(
 	me: Matchable,
 	candidate: Matchable,
 	distance: number | null = null,
-	maxDistanceKm = 50
+	maxDistanceMiles = 50
 ): MatchScore {
 	const interests = rankedOverlap(me.interests, candidate.interests);
 	const values = rankedOverlap(me.values, candidate.values);
@@ -114,7 +114,7 @@ export function scoreMatch(
 
 	// 1 when they are next door, 0 at the edge of the search radius
 	const proximity =
-		distance === null ? 0 : Math.max(0, 1 - distance / maxDistanceKm);
+		distance === null ? 0 : Math.max(0, 1 - distance / maxDistanceMiles);
 
 	return {
 		score: similarity * SIMILARITY_SHARE + proximity * PROXIMITY_SHARE,
@@ -125,30 +125,30 @@ export function scoreMatch(
 }
 
 // Ranks candidates for `me`, best first.
-//   maxDistanceKm:  people further away than this are left out
+//   maxDistanceMiles:  people further away than this are left out
 //   ignoreDistance: demo mode, match everyone regardless of location
 //   limit:          how many matches to return
 export function rankMatches<T extends Matchable>(
 	me: Matchable,
 	candidates: T[],
-	{ maxDistanceKm = 50, ignoreDistance = false, limit = 20 }: RankOptions = {}
+	{ maxDistanceMiles = 50, ignoreDistance = false, limit = 20 }: RankOptions = {}
 ): RankedMatch<T>[] {
 	const matches: RankedMatch<T>[] = [];
 
 	for (const candidate of candidates) {
 		let distance: number | null = null;
 		if (me.coordinates && candidate.coordinates) {
-			distance = distanceKm(me.coordinates, candidate.coordinates);
+			distance = distanceMiles(me.coordinates, candidate.coordinates);
 		}
 
 		if (!ignoreDistance) {
-			if (distance === null || distance > maxDistanceKm) continue;
+			if (distance === null || distance > maxDistanceMiles) continue;
 		}
 
 		matches.push({
 			candidate,
-			distanceKm: distance,
-			...scoreMatch(me, candidate, distance, maxDistanceKm)
+			distanceMiles: distance,
+			...scoreMatch(me, candidate, distance, maxDistanceMiles)
 		});
 	}
 

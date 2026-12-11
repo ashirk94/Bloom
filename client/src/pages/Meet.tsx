@@ -6,30 +6,30 @@ import LikeButton from "../components/LikeButton";
 import Loader from "../components/Loader";
 import { ErrorMessage } from "../components/Message";
 
-// "Find Friends": the people the matching algorithm suggests, best first.
+// "Find friends": the people the matching algorithm suggests, best first.
 export default function Meet() {
 	const { data, error, loading } = useApi<MatchesResponse>("/matches");
 
 	if (loading) return <Loader />;
 
 	return (
-		<div className="main-wrapper">
-			<h1 className="title">Potential Friends</h1>
+		<div className="page">
+			<h1 className="title">Find friends</h1>
 			<ErrorMessage>{error}</ErrorMessage>
 
 			{data?.needsLocation && (
-				<h2 className="subtitle">
+				<p className="lead">
 					We need your location to find people near you. You can share it on
-					your <Link to="/profile" className="default-text-color">profile page</Link>.
-				</h2>
+					your <Link to="/profile">profile page</Link>.
+				</p>
 			)}
 			{data && !data.needsLocation && data.matches.length === 0 && (
-				<h2 className="subtitle">
-					There are currently no more users in the area.
-				</h2>
+				<p className="lead">
+					There is nobody new in your area right now. Please check back later.
+				</p>
 			)}
 
-			<div className="friends-container">
+			<div className="card-grid">
 				{data?.matches.map((match) => (
 					<UserCard
 						key={match.user.id}
@@ -39,7 +39,7 @@ export default function Meet() {
 						<LikeButton
 							userId={match.user.id}
 							label="Let's be friends!"
-							doneLabel="Sent"
+							doneLabel="Request sent"
 						/>
 					</UserCard>
 				))}
@@ -54,8 +54,8 @@ function MatchSummary({ match }: { match: Match }) {
 	return (
 		<div className="match-summary">
 			<span className="match-badge">{match.compatibility}% match</span>
-			{match.distanceKm !== null && (
-				<span className="match-distance">within {match.distanceKm} km</span>
+			{match.distanceMiles !== null && (
+				<span>within {match.distanceMiles} miles</span>
 			)}
 			{shared.length > 0 && (
 				<div className="match-shared">You both chose: {shared.join(", ")}</div>

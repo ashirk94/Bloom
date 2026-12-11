@@ -6,6 +6,17 @@ import type { Option } from "../shared/types.ts";
 
 export const MAX_RANKED = 5;
 
+// why someone can be reported to the admins
+export const REPORT_REASONS = [
+	"Harassment or threats",
+	"Hate speech",
+	"Sexual or inappropriate content",
+	"Spam or scam",
+	"Fake profile",
+	"Someone may be in danger",
+	"Something else"
+];
+
 export const INTERESTS: Option[] = [
 	{ name: "Photography", emoji: "📸" },
 	{ name: "Hiking", emoji: "🥾" },

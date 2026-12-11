@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+	Link,
+	NavLink,
+	Outlet,
+	useLocation,
+	useNavigate,
+	useNavigationType
+} from "react-router-dom";
 import { errorMessage } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useChat } from "../context/ChatContext";
+import Footer from "./Footer";
 
-// The navbar plus whichever page matches the URL (<Outlet />).
+// The navbar and footer around whichever page matches the URL (<Outlet />).
 export default function Layout() {
 	const { user, logout } = useAuth();
 	const { unreadCount } = useChat();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const location = useLocation();
+	const navigationType = useNavigationType();
 	const navigate = useNavigate();
 
 	// close the mobile menu whenever the page changes
@@ -17,144 +26,87 @@ export default function Layout() {
 		setMenuOpen(false);
 	}, [location.pathname]);
 
+	// The browser doesn't reload between pages, so it doesn't scroll back up
+	// either: a link in the footer would open the next page at its end. "POP"
+	// is the back/forward button, where staying put is what people expect.
+	useEffect(() => {
+		if (navigationType !== "POP") window.scrollTo(0, 0);
+	}, [location.pathname, navigationType]);
+
 	const handleLogout = async () => {
 		try {
-			await logout();
-			navigate("/");
+			await logout(() => navigate("/"));
 		} catch (err) {
 			// still signed in on the server, so stay on this page
 			window.alert(errorMessage(err));
 		}
 	};
 
-	// On phones the links fold away under the ☰ button. The links are always
-	// on the page; the "menu-open" class lets CSS slide the panel open and
-	// shut (see "mobile menu" in app.css).
-	const linkClass = "nav-link nav-text";
-	const itemClass = "nav-item";
+	const badge = unreadCount > 0 && <span className="badge">{unreadCount}</span>;
 
+	// the chat fills the window exactly, so there is no room for a footer
+	const isChat = location.pathname.startsWith("/chat/");
+
+	// On phones the links fold away under the menu button. They are always on
+	// the page; the "open" class lets CSS slide the panel open and shut.
+	// NavLink is a Link that marks itself with aria-current on its own page,
+	// which the stylesheet uses to underline it.
 	return (
 		<>
-			<nav className="navbar" id="navbar" aria-label="Main">
-				<div className="hidden-desktop">
-					<ul className="nav">
-						<li className="mobile-logo">
-							<Link to="/">
-								<img
-									className="mobile-logo"
-									src="/images/bloom-flower.svg"
-									alt="Bloom home"
-								/>
-							</Link>
-						</li>
-						<li className="icon">
-							<button
-								type="button"
-								className="icon"
-								aria-label="Toggle menu"
-								aria-expanded={menuOpen}
-								onClick={() => setMenuOpen((open) => !open)}
-							>
-								☰
-							</button>
-						</li>
-					</ul>
-				</div>
-				<div id="inner-navbar" className={menuOpen ? "menu-open" : ""}>
+			<header className="navbar">
+				<Link to="/" className="navbar-logo">
+					<img src="/images/bloom-flower.svg" alt="Bloom home" />
+				</Link>
+				<button
+					type="button"
+					className="menu-button"
+					aria-label={unreadCount > 0 ? `Menu, ${unreadCount} unread messages` : "Menu"}
+					aria-expanded={menuOpen}
+					onClick={() => setMenuOpen((open) => !open)}
+				>
+					{!menuOpen && badge}
+					<span className="menu-icon" />
+				</button>
+				<nav className={`menu${menuOpen ? " open" : ""}`} aria-label="Main">
 					<div className="menu-panel">
-						<div className="inline-flex" id="upper-navbar">
-							<ul className="nav" id="top-nav">
-								<li className="nav-item navbar-logo mobile-invis">
-									<Link to="/">
+						{user ? (
+							<>
+								<div className="menu-group">
+									<NavLink to="/meet">Find friends</NavLink>
+									<NavLink to="/requests">Requests</NavLink>
+									<NavLink to="/connections">
+										My friends
+										{badge}
+									</NavLink>
+								</div>
+								<div className="menu-group">
+									{user.admin && <NavLink to="/admin">Admin</NavLink>}
+									<NavLink to="/profile">
 										<img
-											className="navbar-logo mobile-invis"
-											src="/images/bloom-flower.svg"
-											alt="Bloom home"
+											className="avatar avatar-small menu-avatar"
+											src={user.avatarUrl}
+											alt=""
 										/>
-									</Link>
-								</li>
-								{user && (
-									<>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/requests">
-												Requests
-											</Link>
-										</li>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/connections">
-												Chat
-												{unreadCount > 0 && (
-													<span className="unread-badge">{unreadCount}</span>
-												)}
-											</Link>
-										</li>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/meet">
-												Find Friends
-											</Link>
-										</li>
-									</>
-								)}
-							</ul>
-						</div>
-						<div className="inline-flex" id="lower-navbar">
-							<ul className="nav" id="bottom-nav">
-								{!user ? (
-									<>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/register">
-												Sign Up
-											</Link>
-										</li>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/login">
-												Sign In
-											</Link>
-										</li>
-									</>
-								) : (
-									<>
-										<li className="nav-item navbar-logo mobile-invis">
-											<Link to="/profile">
-												<img
-													className="navbar-logo profile-pic mobile-invis"
-													src={user.avatarUrl}
-													alt="My profile"
-												/>
-											</Link>
-										</li>
-										<li className={itemClass}>
-											<Link className={linkClass} to="/profile">
-												Profile
-											</Link>
-										</li>
-										<li className={itemClass}>
-											<button
-												type="button"
-												className={`${linkClass} nav-button`}
-												onClick={handleLogout}
-											>
-												Sign Out
-											</button>
-										</li>
-										{user.admin && (
-											<li className={itemClass}>
-												<Link className={linkClass} to="/admin">
-													Admin
-												</Link>
-											</li>
-										)}
-									</>
-								)}
-							</ul>
-						</div>
+										Profile
+									</NavLink>
+									<button type="button" onClick={handleLogout}>
+										Sign out
+									</button>
+								</div>
+							</>
+						) : (
+							<div className="menu-group menu-group-end">
+								<NavLink to="/login">Sign in</NavLink>
+								<NavLink to="/register">Sign up</NavLink>
+							</div>
+						)}
 					</div>
-				</div>
-			</nav>
-			<div className="navbar-area" />
+				</nav>
+			</header>
 			<main>
 				<Outlet />
 			</main>
+			{!isChat && <Footer />}
 		</>
 	);
 }

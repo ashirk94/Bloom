@@ -32,6 +32,10 @@ const UserSchema = new mongoose.Schema(
 
 		admin: { type: Boolean, default: false },
 
+		// when they confirmed being 18 or older and agreed to the Terms.
+		// Missing on accounts made before sign-up asked for this.
+		termsAcceptedAt: Date,
+
 		// GeoJSON point, coordinates are [longitude, latitude].
 		// Left empty until the user shares their location.
 		location: {
@@ -57,6 +61,9 @@ const UserSchema = new mongoose.Schema(
 		}
 	}
 );
+
+// Lets MongoDB find the people near a point without reading every user
+UserSchema.index({ location: "2dsphere" });
 
 const User = mongoose.model("User", UserSchema);
 

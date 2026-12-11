@@ -1,0 +1,7 @@
+{
+	// The same rules as the server, plus the browser's types: code inside
+	// page.evaluate() runs in the page
+	"extends": "../tsconfig.json",
+	"compilerOptions": { "lib": ["es2023", "dom"] },
+	"include": [".", "../types", "../playwright.config.ts"]
+}

@@ -1,0 +1,299 @@
+/* What surrounds the pages: the navbar, the footer and the page itself */
+
+/* ----- navbar ----- */
+.navbar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 40px;
+	height: var(--nav-height);
+	padding: 0 32px;
+	border-bottom: 1px solid var(--mint);
+	background: #caf8ea;
+}
+.navbar-logo img {
+	display: block;
+	width: 52px;
+	height: 52px;
+}
+.menu {
+	flex: 1;
+}
+.menu-panel,
+.menu-group {
+	display: flex;
+	align-items: center;
+}
+.menu-panel {
+	justify-content: space-between;
+}
+.menu-group {
+	gap: 36px;
+}
+.menu-group-end {
+	margin-left: auto;
+}
+.menu a,
+.menu button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 4px 0 2px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: var(--teal);
+	font-size: 17px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+.menu a:hover,
+.menu button:hover {
+	border-bottom-color: var(--mint);
+	color: var(--ink);
+}
+/* the page you are on */
+.menu a[aria-current="page"] {
+	border-bottom-color: var(--teal);
+	color: var(--ink);
+}
+.menu-avatar {
+	width: 32px;
+	height: 32px;
+}
+.menu-button {
+	display: none;
+}
+
+/* On phones and small tablets the links slide down under the menu button.
+   This uses a one-row grid whose row goes from 0fr (no height) to 1fr
+   (exactly the content's height). Unlike `height: auto`, fr values can be
+   animated, and it fits any number of links. */
+@media (max-width: 900px) {
+	.navbar {
+		justify-content: space-between;
+		padding: 0 16px;
+	}
+	.menu-button {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 48px;
+		padding: 0 8px;
+		border: none;
+		background: none;
+		cursor: pointer;
+	}
+	/* three lines: the middle one, and two shadows above and below it */
+	.menu-icon {
+		width: 28px;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--teal);
+		box-shadow:
+			0 -9px var(--teal),
+			0 9px var(--teal);
+	}
+	.menu {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		display: grid;
+		grid-template-rows: 0fr;
+		background: #caf8ea;
+		box-shadow: 0 8px 16px rgba(0, 72, 86, 0.15);
+		/* hidden = links can't be tabbed to or read out while closed. It
+		   switches only after the closing slide has finished. */
+		visibility: hidden;
+		transition:
+			grid-template-rows 0.3s ease,
+			visibility 0s linear 0.3s;
+	}
+	.menu.open {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition:
+			grid-template-rows 0.3s ease,
+			visibility 0s;
+	}
+	.menu-panel {
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: flex-start;
+		min-height: 0; /* lets the grid row shrink below the content */
+		overflow: hidden; /* clips the links while the panel is sliding */
+	}
+	.menu-group {
+		flex: none;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		margin: 0;
+	}
+	.menu a,
+	.menu button {
+		padding: 10px 20px;
+		border-top: 1px solid var(--mint);
+		border-bottom: none;
+		font-size: 18px;
+	}
+	.menu a[aria-current="page"] {
+		background: var(--mint);
+	}
+	.menu-avatar {
+		display: none;
+	}
+}
+
+/* ----- footer ----- */
+.footer {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 32px;
+	padding: 24px 32px;
+	background: var(--ink);
+	color: var(--mint-light);
+	font-size: 15px;
+}
+.footer nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+}
+.footer a {
+	color: inherit;
+}
+.footer a:hover {
+	color: white;
+}
+.footer :focus-visible {
+	outline-color: var(--mint);
+}
+@media (max-width: 600px) {
+	.footer,
+	.footer nav {
+		justify-content: center;
+		text-align: center;
+	}
+	.footer {
+		padding: 24px 16px;
+	}
+}
+
+/* ----- pages ----- */
+.page {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	gap: 24px;
+	width: min(1160px, 100%);
+	margin: 0 auto;
+	padding: 24px 20px 64px;
+}
+/* short pages, such as signing in */
+.page-center {
+	justify-content: center;
+}
+.title {
+	margin-top: 16px;
+	font-size: clamp(28px, 5vw, 38px);
+	text-align: center;
+}
+.lead {
+	max-width: 640px;
+	text-align: center;
+}
+
+.breadcrumbs {
+	min-width: 0; /* lets a long name be shortened with "..." */
+}
+.page > .breadcrumbs {
+	align-self: stretch;
+	font-size: 15px;
+}
+.breadcrumbs ol {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.breadcrumbs li {
+	flex: none;
+}
+.breadcrumbs li + li::before {
+	content: "\203A";
+	content: "\203A" / ""; /* the same, but silent for screen readers */
+	margin: 0 8px;
+}
+.breadcrumbs li[aria-current] {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--ink);
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ----- landing page -----
+   The artwork is one tall picture with the button on top of it. */
+.landing {
+	position: relative;
+	overflow: hidden;
+	background: var(--ink);
+}
+.landing img {
+	position: relative;
+	left: 50%;
+	display: block;
+	/* The words are in the middle 1250px of the 1920px wide picture. It is
+	   shown at full size with the edges cut off, and only shrinks when the
+	   window is too narrow for the words: 1920 / 1250 = 153.6%. */
+	width: max(100%, min(1920px, 153.6vw));
+	max-width: none;
+	height: auto;
+	transform: translateX(-50%);
+}
+.landing-action {
+	position: absolute;
+	/* a percentage, so it stays below "Ready to make new friends?" at
+	   every size of the picture */
+	top: 93%;
+	left: 0;
+	right: 0;
+	text-align: center;
+}
+@media (max-width: 900px) {
+	.landing img {
+		left: 0;
+		width: 100%;
+		transform: none;
+	}
+	.landing-action {
+		top: 94%;
+	}
+}
+@media (max-width: 600px) {
+	.landing-action {
+		top: 94.5%;
+	}
+}
+
+/* people who turn off animations in their system settings get none */
+@media (prefers-reduced-motion: reduce) {
+	.menu,
+	.menu.open,
+	.btn {
+		transition: none;
+	}
+}

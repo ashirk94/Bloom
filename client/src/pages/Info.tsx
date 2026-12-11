@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 // The three plain text pages. They have no state or data loading, so they
 // are simple components that return markup, kept together in one file.
@@ -14,14 +15,15 @@ const FEATURES = [
 		"Responsive animated navbar.",
 		"Profile picture uploading with a preview display.",
 		"User data storage with MongoDB and Mongoose.",
-		"Admin area for data management."
+		"Admin area for managing users and reviewing reports."
 	],
 	[
 		"Instant messaging between users made with the socket.io library.",
 		"Notifications on new messages.",
 		"Title flashing and favicon changing to notify inactive users of messages.",
 		"Message times convert to local time.",
-		"A sidebar to switch between chatrooms."
+		"A sidebar to switch between chatrooms.",
+		"A chat options menu to view a profile, turn on notifications, remove a friend or report someone."
 	],
 	[
 		"Was deployed to a Heroku Dyno utilizing continuous integration.",
@@ -32,166 +34,317 @@ const FEATURES = [
 
 export function About() {
 	return (
-		<div className="info-wrapper">
-			<h1 className="title">About</h1>
-			<p>
-				Bloom is a unique social platform that helps foster friendships through
-				shared interests and values.
-			</p>
-			<p>
-				Made in collaboration with Artist and UI/UX designer{" "}
-				<a
-					href="https://www.sarahmartinart.com/"
-					target="_blank"
-					rel="noreferrer"
-					className="default-text-color"
-				>
-					Sarah Martin
-				</a>
-				.
-			</p>
+		<div className="page">
+			<h1 className="title">About Bloom</h1>
+			<div className="panel panel-text">
+				<p>
+					Bloom is a unique social platform that helps foster friendships through
+					shared interests and values.
+				</p>
+				<p>
+					Made in collaboration with Artist and UI/UX designer{" "}
+					<a href="https://www.sarahmartinart.com/" target="_blank" rel="noreferrer">
+						Sarah Martin
+					</a>
+					.
+				</p>
 
-			<h2 className="subtitle">Features</h2>
-			{FEATURES.map((group, index) => (
-				<ul className="about-list" key={index}>
-					{group.map((feature) => (
-						<li className="list-dot" key={feature}>
-							{feature}
-						</li>
-					))}
-				</ul>
-			))}
+				<h2>Features</h2>
+				{FEATURES.map((group, index) => (
+					<ul className="bullets" key={index}>
+						{group.map((feature) => (
+							<li key={feature}>{feature}</li>
+						))}
+					</ul>
+				))}
+			</div>
 		</div>
 	);
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+const EFFECTIVE_DATE = "December 10, 2026";
+
+interface LegalPageProps {
+	title: string;
+	children: ReactNode;
+}
+
+function LegalPage({ title, children }: LegalPageProps) {
 	return (
-		<section className="info-section">
-			<h2 className="info-heading">{title}</h2>
+		<div className="page">
+			<h1 className="title">{title}</h1>
+			<div className="panel panel-text">
+				<p className="muted">Effective {EFFECTIVE_DATE}</p>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+function Section({ title, children }: LegalPageProps) {
+	return (
+		<section>
+			<h2>{title}</h2>
 			{children}
 		</section>
 	);
 }
 
+// Keep this page in step with what the code really does. When a feature
+// starts storing or sharing something new, describe it here.
 export function PrivacyPolicy() {
 	return (
-		<div className="info-wrapper">
-			<h1>Privacy Policy</h1>
-			<div>Effective Date: 7/27/2025</div>
+		<LegalPage title="Privacy Policy">
+			<p>
+				This policy explains what information Bloom ("we") keeps about you, why we
+				keep it, who can see it and how you can remove it.
+			</p>
 
-			<Section title="1. Introduction">
+			<Section title="1. Information we collect">
+				<p>Information you give us:</p>
+				<ul className="bullets">
+					<li>
+						<strong>Account:</strong> your email address and password. The password
+						is stored only in a scrambled (hashed) form that we can't read. We also
+						record when you confirmed your age and agreed to our terms.
+					</li>
+					<li>
+						<strong>Profile:</strong> your display name, interests and values, and
+						your bio and picture if you add them.
+					</li>
+					<li>
+						<strong>Location:</strong> the coordinates from your browser, only if
+						you choose to share them. We don't follow your location; it changes only
+						when you update it.
+					</li>
+					<li>
+						<strong>Activity:</strong> your friend requests and friends, the
+						messages you send and receive, when they were sent and read, and any
+						reports you make.
+					</li>
+				</ul>
 				<p>
-					This Privacy Policy outlines how Bloom ("we," "us," or "our")
-					collects, uses, shares, and protects the personal information of
-					users ("you" or "users") who access and use our website ("the
-					Website").
+					Information collected automatically: your IP address is used to run the
+					website and to limit repeated sign-in and sign-up attempts. The companies
+					that host Bloom may keep standard technical logs.
 				</p>
 			</Section>
-			<Section title="2. Information We Collect">
+
+			<Section title="2. How we use it">
+				<ul className="bullets">
+					<li>To run your account, show your profile and deliver your messages.</li>
+					<li>
+						To suggest potential friends, based on your interests, values and
+						location.
+					</li>
+					<li>To review reports and keep Bloom safe.</li>
+				</ul>
 				<p>
-					2.1. Personal Information: We may collect personal information that
-					you voluntarily provide to us when using our website. This
-					information may include but is not limited to your name, email
-					address, phone number, and any other information you choose to
-					provide.
-				</p>
-				<p>
-					2.2. Non-Personal Information: We may also collect non-personal
-					information, such as your IP address, browser type, operating system,
-					and other technical details when you interact with our website.
-				</p>
-			</Section>
-			<Section title="3. How We Use Your Information">
-				<p>We may use the information we collect for the following purposes:</p>
-				<p>
-					To provide and improve our services. To respond to your inquiries and
-					requests. To send you updates, newsletters, or promotional materials.
-					To analyze and monitor usage patterns and trends.
+					We don't show ads, use analytics trackers, send marketing emails or sell
+					your information.
 				</p>
 			</Section>
-			<Section title="4. Information Sharing">
+
+			<Section title="3. What other people can see">
 				<p>
-					We do not sell, rent, or trade your personal information to third
-					parties. However, we may share your information with:
-				</p>
-				<p>
-					Service providers who help us operate and maintain the website. Legal
-					authorities or government agencies when required by law.
-				</p>
-			</Section>
-			<Section title="5. Your Choices">
-				<p>You have the right to:</p>
-				<p>
-					Access, correct, or delete your personal information. Opt-out of
-					receiving marketing communications from us.
+					Other signed-in users can see your display name, bio, picture, interests
+					and values. If you both share a location they may see roughly how far away
+					you are, but not your location itself. They can't see your email address.
+					Our administrators can see profiles and email addresses so they can manage
+					accounts.
 				</p>
 			</Section>
-			<Section title="6. Security">
+
+			<Section title="4. Private messages and reports">
 				<p>
-					We take reasonable measures to protect your information, but no
-					method of data transmission or storage is entirely secure. We cannot
-					guarantee the security of your information.
+					Your messages are for you and the person you are talking to. They are not
+					end-to-end encrypted, but our administrators do not browse private
+					conversations. The admin area only shows them messages that are part of a
+					report.
+				</p>
+				<p>
+					When someone reports a person they have messaged, up to 50 of the latest
+					messages between the two of them, from both sides, are shared with our
+					administrators. Reporting again can share newer messages. Administrators
+					can view them until the report is resolved, and may delete messages or
+					accounts as a result. We don't tell the reported person who reported them.
+				</p>
+				<p>
+					We keep a record of resolved reports, without access to the messages, so
+					we can recognize repeated problems.
 				</p>
 			</Section>
-			<Section title="7. Changes to This Privacy Policy">
+
+			<Section title="5. Who we share it with">
+				<ul className="bullets">
+					<li>
+						Companies that host our website and database, which process information
+						for us.
+					</li>
+					<li>
+						Google Fonts, which supplies our lettering. Your browser downloads it
+						from Google, so Google receives your IP address.
+					</li>
+					<li>Authorities, when the law requires it.</li>
+				</ul>
+			</Section>
+
+			<Section title="6. Cookies">
 				<p>
-					We reserve the right to update this Privacy Policy at any time. We
-					will notify you of any changes by posting the updated Privacy Policy
-					on our website.
+					We use one cookie. It keeps you signed in, lasts up to a week and is not
+					used for tracking.
 				</p>
 			</Section>
-		</div>
+
+			<Section title="7. Your choices">
+				<ul className="bullets">
+					<li>
+						You can view and change your profile, and remove your location, on your{" "}
+						<Link to="/profile">profile page</Link>.
+					</li>
+					<li>
+						You can <Link to="/delete-account">delete your account</Link> at any
+						time.
+					</li>
+				</ul>
+			</Section>
+
+			<Section title="8. How long we keep it">
+				<p>
+					We keep your information while you have an account. Deleting your account
+					right away removes your profile, location, friends, friend requests, all
+					of your conversations (for both people) and reports made by you or about
+					you. Leftover sign-in records expire within a week. Backups and technical
+					logs, if our hosting companies keep them, may last for a limited time
+					longer.
+				</p>
+			</Section>
+
+			<Section title="9. Age">
+				<p>
+					Bloom is only for people aged 18 and older. We don't knowingly collect
+					information from anyone younger, and we delete accounts that we learn
+					belong to someone under 18.
+				</p>
+			</Section>
+
+			<Section title="10. Security">
+				<p>
+					We take reasonable steps to protect your information, but no website can
+					promise perfect security. Please use a password that you don't use
+					anywhere else.
+				</p>
+			</Section>
+
+			<Section title="11. Changes to this policy">
+				<p>
+					If we change this policy we will post the new version here and update the
+					date at the top.
+				</p>
+			</Section>
+		</LegalPage>
 	);
 }
 
 export function TermsOfService() {
 	return (
-		<div className="info-wrapper">
-			<h1>Terms of Service</h1>
-			<div>Effective Date: 9/4/2023</div>
+		<LegalPage title="Terms of Service">
+			<p>
+				These terms are the agreement between you and Bloom ("we"). By creating an
+				account or using Bloom, you agree to them.
+			</p>
 
-			<Section title="1. Acceptance of Terms">
+			<Section title="1. Who can use Bloom">
 				<p>
-					By accessing and using the Bloom website, you agree to comply with
-					and be bound by these Terms of Service.
+					You must be at least 18 years old. Please use accurate information, keep
+					your password to yourself and don't let anyone else use your account.
 				</p>
 			</Section>
-			<Section title="2. Use of the Website">
+
+			<Section title="2. Community rules">
+				<p>When you use Bloom, including in private messages, you may not:</p>
+				<ul className="bullets">
+					<li>harass, threaten or bully anyone;</li>
+					<li>post or send hate speech, or sexual content that is unwanted or illegal;</li>
+					<li>send spam or try to scam people;</li>
+					<li>pretend to be someone else;</li>
+					<li>share another person's private information without their permission;</li>
+					<li>break the law, or try to damage or break into Bloom.</li>
+				</ul>
+			</Section>
+
+			<Section title="3. Meeting people">
 				<p>
-					You agree to use the website only for lawful purposes and in a way
-					that does not violate the rights of others or inhibit their use and
-					enjoyment of the website.
+					We don't check users' identities or backgrounds. Take care when you share
+					personal details, and if you meet someone for the first time, choose a
+					public place and tell someone you trust. If you or someone else is in
+					danger, contact your local emergency services.
 				</p>
 			</Section>
-			<Section title="3. User Content">
+
+			<Section title="4. Reports and enforcement">
 				<p>
-					You may be able to post content on the website. By doing so, you
-					grant us a non-exclusive, worldwide, royalty-free license to use,
-					reproduce, modify, and display your content.
+					You can report a user from their profile or from your conversation with
+					them. This shares recent messages between the two of you with our
+					administrators, as described in the{" "}
+					<Link to="/privacy-policy">Privacy Policy</Link>. Please only make reports
+					that you believe are true.
+				</p>
+				<p>
+					We may remove content or delete accounts that break these terms. We don't
+					monitor private conversations and can't promise to act on every report.
 				</p>
 			</Section>
-			<Section title="4. Intellectual Property">
+
+			<Section title="5. Your content">
 				<p>
-					All content on the website, including but not limited to text,
-					graphics, logos, and software, is protected by copyright and other
-					intellectual property laws. You may not use, reproduce, or distribute
-					our content without our permission.
+					What you post and send stays yours. You give us permission to store your
+					profile (your display name, bio, picture, interests and values), resize or
+					reformat it, and show it to other users, only so that we can run Bloom.
+					This permission is free of charge and ends when you remove the content or
+					delete your account.
+				</p>
+				<p>
+					<strong>Private messages are not included in that permission.</strong> We
+					store them and deliver them to the person you sent them to, and we handle
+					them as described in the Privacy Policy when a conversation is reported or
+					the law requires it. We don't publish them or use them for anything else.
+				</p>
+				<p>Only post content that you have the right to share.</p>
+			</Section>
+
+			<Section title="6. Our content">
+				<p>
+					Bloom's name, logo, artwork and design belong to us or to the people who
+					made them. Please don't reuse them without permission.
 				</p>
 			</Section>
-			<Section title="5. Limitation of Liability">
+
+			<Section title="7. Ending your account">
 				<p>
-					We are not liable for any damages or losses resulting from your use
-					of the website. You use the website at your own risk.
+					You can stop using Bloom and delete your account at any time from your
+					profile page. We may change or stop offering Bloom, or parts of it.
 				</p>
 			</Section>
-			<Section title="6. Changes to Terms">
+
+			<Section title="8. Disclaimers and liability">
 				<p>
-					We may update these Terms of Service at any time, and your continued
-					use of the website after such changes constitutes your acceptance of
-					the new terms.
+					Bloom is provided "as is", without a promise that it will always be
+					available or free of errors. We are not responsible for what users say or
+					do, on Bloom or in person. As far as the law allows, we are not liable for
+					indirect losses that result from using Bloom. Nothing in these terms
+					limits rights or responsibilities that the law doesn't allow to be
+					limited.
 				</p>
 			</Section>
-		</div>
+
+			<Section title="9. Changes to these terms">
+				<p>
+					If we change these terms we will post the new version here and update the
+					date at the top. If you keep using Bloom after that, the new terms apply.
+					If you don't agree with them, you can delete your account.
+				</p>
+			</Section>
+		</LegalPage>
 	);
 }

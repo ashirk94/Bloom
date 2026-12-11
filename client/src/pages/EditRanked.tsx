@@ -4,6 +4,7 @@ import { api, errorMessage } from "../api";
 import { useSignedInUser } from "../context/AuthContext";
 import type { OptionsResponse, RankedKind, UserResponse } from "../types";
 import { useApi } from "../lib/useApi";
+import Breadcrumbs from "../components/Breadcrumbs";
 import RankedPicker from "../components/RankedPicker";
 import Loader from "../components/Loader";
 import { ErrorMessage, SuccessMessage } from "../components/Message";
@@ -25,7 +26,7 @@ export default function EditRanked({ kind }: { kind: RankedKind }) {
 
 	if (loadError) {
 		return (
-			<div className="main-wrapper">
+			<div className="page">
 				<ErrorMessage>{loadError}</ErrorMessage>
 			</div>
 		);
@@ -54,28 +55,32 @@ export default function EditRanked({ kind }: { kind: RankedKind }) {
 	};
 
 	return (
-		<div className="main-wrapper picker-page">
-			<h1 className="title">Select &amp; Rank Your {kind === "interests" ? "Interests" : "Values"}</h1>
-			<p className="picker-hint">
+		<div className="page">
+			<Breadcrumbs
+				parents={[{ label: "Profile", to: "/profile" }]}
+				current={kind === "interests" ? "Edit interests" : "Edit values"}
+			/>
+			<h1 className="title">Your {kind}</h1>
+			<p className="lead">
 				Choose up to {options.maxRanked} {kind} and rank them in order of
-				importance (1 = most important)
+				importance (1 = most important).
 			</p>
-			<SuccessMessage>{success}</SuccessMessage>
-			<ErrorMessage>{error}</ErrorMessage>
 
-			<form onSubmit={handleSubmit}>
+			<form className="panel panel-wide form" onSubmit={handleSubmit}>
 				<RankedPicker
 					options={options[kind]}
 					max={options.maxRanked}
 					value={selected}
 					onChange={setSelected}
 				/>
+				<SuccessMessage>{success}</SuccessMessage>
+				<ErrorMessage>{error}</ErrorMessage>
 				<div className="btn-group">
 					<Link to="/profile" className="btn btn-secondary">
-						Back to Profile
+						Back to profile
 					</Link>
 					<button type="submit" className="btn btn-primary" disabled={saving}>
-						{saving ? "Saving..." : `Save ${kind === "interests" ? "Interests" : "Values"}`}
+						{saving ? "Saving..." : `Save ${kind}`}
 					</button>
 				</div>
 			</form>

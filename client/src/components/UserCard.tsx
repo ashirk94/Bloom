@@ -8,41 +8,37 @@ interface UserCardProps {
 	children?: ReactNode;
 }
 
-// One person's card. Every list page (Find Friends, Requests, Connections,
-// Admin) used to repeat this same block of HTML; now they all render
-// <UserCard>. Whatever is placed inside the tag (`children`) becomes the
-// card's buttons, and `extra` is an optional line under the name.
+// One person's card, used by every page that shows people. Whatever is
+// placed inside the tag (`children`) becomes the card's buttons, and `extra`
+// is an optional line under the name.
 export default function UserCard({ user, extra, children }: UserCardProps) {
 	return (
-		<div className="friend-box">
-			<div className="box-top">
+		<article className="user-card">
+			<div className="user-card-top">
 				<Link to={`/user/${user.id}`}>
 					<img
-						className="list-pic"
+						className="avatar avatar-large"
 						src={user.avatarUrl}
 						alt={`${user.displayName}'s profile picture`}
 					/>
 				</Link>
 			</div>
-			<div className="profile-name">{user.displayName}</div>
+			<h2 className="user-card-name">{user.displayName}</h2>
 			{extra}
-			<div className="bio">{user.bio || <br />}</div>
+			{user.bio && <p className="user-card-bio">{user.bio}</p>}
 
 			<RankedLine label="Interests" items={user.interests} />
 			<RankedLine label="Values" items={user.values} />
 
-			{children && <div className="btn-card-group">{children}</div>}
-		</div>
+			{children && <div className="user-card-actions">{children}</div>}
+		</article>
 	);
 }
 
 function RankedLine({ label, items }: { label: string; items: string[] }) {
 	return (
-		<p className="ranked-line">
-			<span className="profile-info">
-				<strong>{label}:</strong>{" "}
-				{items.length > 0 ? items.join(", ") : "None yet"}
-			</span>
+		<p className="user-card-line">
+			<strong>{label}:</strong> {items.length > 0 ? items.join(", ") : "None yet"}
 		</p>
 	);
 }

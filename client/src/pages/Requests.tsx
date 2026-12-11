@@ -13,13 +13,13 @@ export default function Requests() {
 	if (loading) return <Loader />;
 
 	return (
-		<div className="main-wrapper">
-			<h1 className="title">Friend Requests</h1>
+		<div className="page">
+			<h1 className="title">Friend requests</h1>
 			<ErrorMessage>{error}</ErrorMessage>
 			{data?.users.length === 0 && (
-				<h2 className="subtitle">No new requests right now.</h2>
+				<p className="lead">No new requests right now.</p>
 			)}
-			<div className="friends-container">
+			<div className="card-grid">
 				{data?.users.map((user) => (
 					<UserCard key={user.id} user={user}>
 						<LikeButton userId={user.id} label="Accept" doneLabel="Accepted" />

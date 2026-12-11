@@ -24,7 +24,7 @@ declare module "express-session" {
 declare module "http" {
 	interface IncomingMessage {
 		// socket.io connections run the session middleware too (see
-		// server.ts), so their underlying request has a session
+		// app.ts), so their underlying request has a session
 		session: Session & Partial<SessionData>;
 	}
 }

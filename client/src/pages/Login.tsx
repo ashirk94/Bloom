@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { errorMessage } from "../api";
 import { useAuth } from "../context/AuthContext";
 import PasswordInput from "../components/PasswordInput";
@@ -37,21 +37,22 @@ export default function Login() {
 	};
 
 	return (
-		<div className="login-wrapper">
-			<h1 className="title">Sign In</h1>
-			<ErrorMessage>{error}</ErrorMessage>
-
-			<form onSubmit={handleSubmit}>
-				<input
-					type="text"
-					inputMode="email"
-					autoComplete="email"
-					placeholder="Email Address"
-					aria-label="Email Address"
-					value={email}
-					onChange={(event) => setEmail(event.target.value)}
-					required
-				/>
+		<div className="page page-center">
+			<h1 className="title">Sign in</h1>
+			<form className="panel form" onSubmit={handleSubmit}>
+				<ErrorMessage>{error}</ErrorMessage>
+				<div className="field">
+					<label htmlFor="email">Email address</label>
+					<input
+						id="email"
+						type="text"
+						inputMode="email"
+						autoComplete="email"
+						value={email}
+						onChange={(event) => setEmail(event.target.value)}
+						required
+					/>
+				</div>
 				<PasswordInput
 					label="Password"
 					autoComplete="current-password"
@@ -60,8 +61,11 @@ export default function Login() {
 					required
 				/>
 				<button type="submit" className="btn btn-primary" disabled={submitting}>
-					{submitting ? "Signing in..." : "Sign In"}
+					{submitting ? "Signing in..." : "Sign in"}
 				</button>
+				<p className="form-note">
+					New to Bloom? <Link to="/register">Create an account</Link>
+				</p>
 			</form>
 		</div>
 	);

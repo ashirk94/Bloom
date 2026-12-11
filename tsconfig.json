@@ -37,6 +37,7 @@
 		"noEmit": true
 	},
 	"include": [
+		"app.ts",
 		"server.ts",
 		"config",
 		"models",

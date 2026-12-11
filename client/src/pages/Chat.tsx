@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, errorMessage } from "../api";
 import { useSignedInUser } from "../context/AuthContext";
 import { useChat } from "../context/ChatContext";
+import { useConfirm } from "../context/ConfirmContext";
 import { formatTime } from "../lib/format";
+import Breadcrumbs from "../components/Breadcrumbs";
+import ChatMenu from "../components/ChatMenu";
 import Loader from "../components/Loader";
 import { ErrorMessage } from "../components/Message";
-import type { MessagesResponse, PublicMessage, PublicUser } from "../types";
+import type { MessagesResponse, OkResponse, PublicMessage, PublicUser } from "../types";
 
 const MAX_LENGTH = 2000;
 
@@ -16,6 +19,8 @@ export default function Chat() {
 	// turns the impossible undefined into an id that matches nobody.
 	const friendId = useParams().id ?? "";
 	const { user } = useSignedInUser();
+	const navigate = useNavigate();
+	const confirm = useConfirm();
 	const { socket, conversations, refreshConversations } = useChat();
 
 	const [friend, setFriend] = useState<PublicUser | null>(null);
@@ -74,9 +79,15 @@ export default function Chat() {
 			);
 		};
 
+		const handleDeleted = (messageId: string) => {
+			setMessages((current) => current.filter((m) => m.id !== messageId));
+		};
+
 		socket.on("message", handleMessage);
+		socket.on("message-deleted", handleDeleted);
 		return () => {
 			socket.off("message", handleMessage);
+			socket.off("message-deleted", handleDeleted);
 		};
 	}, [socket, friendId, user.id]);
 
@@ -131,9 +142,27 @@ export default function Chat() {
 		setCanAskToNotify(false);
 	};
 
+	const removeFriend = async () => {
+		const sure = await confirm({
+			title: `Remove ${friend?.displayName}?`,
+			text: "You won't be able to message each other unless you become friends again.",
+			action: "Remove friend"
+		});
+		if (!sure) return;
+
+		setSendError("");
+		try {
+			await api<OkResponse>(`/connections/${friendId}`, { method: "DELETE" });
+			await refreshConversations();
+			navigate("/connections", { replace: true });
+		} catch (err) {
+			setSendError(errorMessage(err));
+		}
+	};
+
 	if (loadError) {
 		return (
-			<div className="main-wrapper">
+			<div className="page">
 				<ErrorMessage>{loadError}</ErrorMessage>
 				<Link to="/connections" className="btn btn-primary">
 					Back to my friends
@@ -145,41 +174,54 @@ export default function Chat() {
 
 	return (
 		<div className="chat-wrapper">
-			<aside className="left-side" aria-label="Conversations">
-				<div className="open-chats">
-					<div className="open-chats-text">Friends</div>
-				</div>
+			<aside className="chat-sidebar" aria-label="Conversations">
+				<h2 className="chat-sidebar-title">My friends</h2>
 				{conversations.map(({ user: other, unreadCount }) => (
 					<Link
 						key={other.id}
 						to={`/chat/${other.id}`}
-						className={`chat-header chat-link${other.id === friendId ? " active" : ""}`}
+						className="chat-sidebar-link"
+						aria-current={other.id === friendId ? "page" : undefined}
 					>
-						<img className="user-img" src={other.avatarUrl} alt="" />
-						<span className="chat-username">{other.displayName}</span>
-						{unreadCount > 0 && <span className="unread-badge">{unreadCount}</span>}
+						<img className="avatar avatar-small" src={other.avatarUrl} alt="" />
+						<span>{other.displayName}</span>
+						{unreadCount > 0 && <span className="badge">{unreadCount}</span>}
 					</Link>
 				))}
 			</aside>
 
-			<section className="right-side">
-				<div className="chat-right-top">
-					<div className="chat-right-top-inner">
-						<img className="user-img" src={friend.avatarUrl} alt="" />
-						<Link to={`/user/${friend.id}`} className="chat-link default-text-color">
-							{friend.displayName}
-						</Link>
+			<section className="chat-main">
+				<div className="chat-top">
+					<Link to={`/user/${friend.id}`} className="chat-avatar-link">
+						<img
+							className="avatar avatar-small"
+							src={friend.avatarUrl}
+							alt={`${friend.displayName}'s profile`}
+						/>
+					</Link>
+					<Breadcrumbs
+						parents={[{ label: "My friends", to: "/connections" }]}
+						current={friend.displayName}
+					/>
+					<ChatMenu>
+						<Link to={`/user/${friend.id}`}>View profile</Link>
 						{canAskToNotify && (
-							<button type="button" className="notify-button" onClick={askToNotify}>
-								🔔 Notify me about new messages
+							<button type="button" onClick={askToNotify}>
+								Notify me about new messages
 							</button>
 						)}
-					</div>
+						<button type="button" className="danger" onClick={removeFriend}>
+							Remove friend
+						</button>
+						<Link to={`/user/${friend.id}/report`} className="danger">
+							Report
+						</Link>
+					</ChatMenu>
 				</div>
 
 				<div className="chat-area">
 					{/* aria-live makes screen readers announce new messages */}
-					<div id="message-container" aria-live="polite">
+					<div className="chat-messages" aria-live="polite">
 						{messages.length === 0 && (
 							<p className="chat-empty">
 								No messages yet. Say hello to {friend.displayName}!
@@ -188,42 +230,41 @@ export default function Chat() {
 						{messages.map((message) => {
 							const isMine = message.from === user.id;
 							return (
-								<div key={message.id} className="chat-message">
+								<div
+									key={message.id}
+									className={`chat-message${isMine ? " mine" : ""}`}
+								>
 									<div className="chat-heading">
-										<div className="chat-time">{formatTime(message.createdAt)}</div>
 										{isMine ? "You" : friend.displayName}
+										{" · "}
+										{formatTime(message.createdAt)}
 									</div>
 									{/* React escapes text for us, so a message
 									    containing HTML is shown as plain text */}
-									<div className={isMine ? "message" : "message-other"}>
-										{message.text}
-									</div>
+									<div className="chat-bubble">{message.text}</div>
 								</div>
 							);
 						})}
-						<div ref={bottomRef} />
+						<div ref={bottomRef} className="chat-end" />
 					</div>
 				</div>
 
-				<div className="chat-input-area">
-					<form id="chat-form" autoComplete="off" onSubmit={handleSubmit}>
-						<ErrorMessage>{sendError}</ErrorMessage>
-						<div className="message-group">
-							<input
-								type="text"
-								id="message-input"
-								aria-label="Message"
-								placeholder="Type something here..."
-								maxLength={MAX_LENGTH}
-								value={draft}
-								onChange={(event) => setDraft(event.target.value)}
-							/>
-							<button type="submit" className="btn-primary send-btn" id="send-button">
-								Send
-							</button>
-						</div>
-					</form>
-				</div>
+				<form className="chat-form" autoComplete="off" onSubmit={handleSubmit}>
+					<ErrorMessage>{sendError}</ErrorMessage>
+					<div className="input-row">
+						<input
+							type="text"
+							aria-label="Message"
+							placeholder="Type a message"
+							maxLength={MAX_LENGTH}
+							value={draft}
+							onChange={(event) => setDraft(event.target.value)}
+						/>
+						<button type="submit" className="btn btn-primary">
+							Send
+						</button>
+					</div>
+				</form>
 			</section>
 		</div>
 	);

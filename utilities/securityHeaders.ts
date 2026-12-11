@@ -10,7 +10,7 @@ import type { NextFunction, Request, Response } from "express";
 const CSP = [
 	"default-src 'self'",
 	"script-src 'self'",
-	// the Google Fonts stylesheet imported in styles.css, and its font files
+	// the Google Fonts stylesheet linked in index.html, and its font files
 	"style-src 'self' https://fonts.googleapis.com",
 	"font-src 'self' https://fonts.gstatic.com",
 	// blob: is the preview of a picture before it's uploaded

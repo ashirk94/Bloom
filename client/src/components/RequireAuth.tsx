@@ -22,7 +22,7 @@ export default function RequireAuth({ children, admin = false }: RequireAuthProp
 	}
 	if (admin && !user.admin) {
 		return (
-			<div className="main-wrapper">
+			<div className="page">
 				<h1 className="title">Unauthorized</h1>
 			</div>
 		);
