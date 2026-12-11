@@ -1,0 +1,190 @@
+/* Pieces that belong to particular components and pages */
+
+/* ----- people (UserCard) ----- */
+.card-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 28px;
+	width: 100%;
+}
+.user-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: min(340px, 100%);
+	padding: 0 24px 24px;
+	border-radius: 28px;
+	overflow: hidden; /* cuts the mint band to the rounded corners */
+	background: var(--surface);
+	box-shadow: 0 2px 14px rgba(0, 72, 86, 0.16);
+	text-align: center;
+}
+.user-card-top {
+	display: flex;
+	justify-content: center;
+	margin: 0 -24px;
+	padding-top: 24px;
+	/* the band ends halfway down the picture */
+	background: linear-gradient(#e3f8f1, #b0ebd9) top / 100% 88px no-repeat;
+}
+.user-card-top .avatar {
+	border: 5px solid white;
+}
+.user-card-name {
+	font-size: 22px;
+}
+.user-card-bio {
+	color: var(--muted);
+}
+.user-card-line strong {
+	color: var(--ink);
+}
+/* auto margin: buttons line up at the bottom of cards of any length */
+.user-card-actions {
+	display: flex;
+	margin-top: auto;
+	padding-top: 12px;
+}
+.user-card-actions .btn {
+	flex: 1;
+}
+.match-summary {
+	font-size: 15px;
+}
+.match-badge {
+	display: inline-block;
+	margin-right: 8px;
+	padding: 2px 12px;
+	border-radius: 14px;
+	background: var(--mint-light);
+	color: var(--ink);
+	font-weight: 600;
+}
+.match-shared {
+	margin-top: 8px;
+}
+.report-link {
+	color: var(--danger);
+	font-size: 15px;
+}
+
+/* ----- lists of rows (admin pages) ----- */
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: min(880px, 100%);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.list li {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 18px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--surface);
+}
+.list-text {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.list-info {
+	color: var(--muted);
+	font-size: 14px;
+}
+.list .btn {
+	flex: none;
+}
+.quote {
+	width: min(880px, 100%);
+	padding: 14px 18px;
+	border-left: 4px solid var(--mint);
+	background: var(--surface);
+	white-space: pre-wrap;
+}
+
+/* ----- sign-up steps ----- */
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	color: var(--muted);
+	font-size: 14px;
+}
+.steps h2 {
+	font-size: 22px;
+}
+.steps-bar {
+	display: flex;
+	gap: 6px;
+}
+.steps-bar span {
+	flex: 1;
+	height: 6px;
+	border-radius: 3px;
+	background: var(--mint-light);
+}
+.steps-bar .done {
+	background: var(--teal);
+}
+
+.photo-picker {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+.photo-picker .avatar {
+	width: 96px;
+	height: 96px;
+}
+.photo-picker p {
+	margin-top: 8px;
+}
+.photo-picker label {
+	position: relative; /* keeps the hidden input next to its label */
+}
+
+/* ----- interests / values picker ----- */
+.picker {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 10px;
+}
+.picker-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 54px;
+	padding: 6px 8px 6px 14px;
+	border: 2px solid var(--line);
+	border-radius: 14px;
+	cursor: pointer;
+}
+.picker-item input {
+	margin: 0;
+}
+.picker-item:hover {
+	border-color: var(--mint);
+}
+.picker-item.selected {
+	border-color: var(--teal);
+	background: var(--mint-light);
+}
+.picker-name {
+	flex: 1;
+}
+.picker-item select {
+	width: auto;
+	min-height: 36px;
+	padding: 4px 8px;
+	border-radius: 10px;
+}
+/* a rank can only be chosen for something that is ticked */
+.picker-item select:disabled {
+	display: none;
+}

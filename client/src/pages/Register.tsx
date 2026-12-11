@@ -6,6 +6,7 @@ import { useApi } from "../lib/useApi";
 import { getPosition, type Position } from "../lib/geolocation";
 import { isValidEmail, passwordProblem } from "../lib/validation";
 import PasswordInput from "../components/PasswordInput";
+import PhotoPicker from "../components/PhotoPicker";
 import RankedPicker from "../components/RankedPicker";
 import { ErrorMessage } from "../components/Message";
 import Loader from "../components/Loader";
@@ -19,7 +20,10 @@ interface RegisterForm {
 	bio: string;
 	interests: string[];
 	values: string[];
+	acceptedTerms: boolean;
 }
+
+const STEP_TITLES = ["Your account", "About you", "Your interests", "Your values"];
 
 // The four-step sign-up form.
 // All the answers live in one `form` object, and `step` decides which part
@@ -37,10 +41,10 @@ export default function Register() {
 		confirm: "",
 		bio: "",
 		interests: [],
-		values: []
+		values: [],
+		acceptedTerms: false
 	});
 	const [photo, setPhoto] = useState<File | null>(null);
-	const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 	const [position, setPosition] = useState<Position | null>(null);
 	const [locationStatus, setLocationStatus] = useState("");
 	const [error, setError] = useState("");
@@ -52,23 +56,16 @@ export default function Register() {
 	const setField = <K extends keyof RegisterForm>(name: K, value: RegisterForm[K]) =>
 		setForm((current) => ({ ...current, [name]: value }));
 
-	// Build a temporary URL to preview the chosen photo, and release it
-	// again when the photo changes or the page closes.
+	// each step starts at the top, like a new page
 	useEffect(() => {
-		if (!photo) {
-			setPhotoPreview(null);
-			return;
-		}
-		const url = URL.createObjectURL(photo);
-		setPhotoPreview(url);
-		return () => URL.revokeObjectURL(url);
-	}, [photo]);
+		window.scrollTo(0, 0);
+	}, [step]);
 
 	// already signed in (and not in the middle of signing up)
 	if (user && !submitting) return <Navigate to="/profile" replace />;
 	if (optionsError) {
 		return (
-			<div className="login-wrapper">
+			<div className="page">
 				<ErrorMessage>{optionsError}</ErrorMessage>
 			</div>
 		);
@@ -85,6 +82,9 @@ export default function Register() {
 			const problem = passwordProblem(form.password);
 			if (problem) return problem;
 			if (form.password !== form.confirm) return "Passwords do not match.";
+			if (!form.acceptedTerms) {
+				return "Please confirm that you are 18 or older and agree to the Terms of Service.";
+			}
 		}
 		if (step === 3 && form.interests.length === 0) {
 			return "Please select at least one interest.";
@@ -110,9 +110,9 @@ export default function Register() {
 		setLocationStatus("Finding your location...");
 		try {
 			setPosition(await getPosition());
-			setLocationStatus("✅ Location captured successfully!");
+			setLocationStatus("Your location is set.");
 		} catch (err) {
-			setLocationStatus(`❌ ${errorMessage(err)}`);
+			setLocationStatus(errorMessage(err));
 		}
 	};
 
@@ -141,6 +141,7 @@ export default function Register() {
 				bio: form.bio,
 				interests: form.interests,
 				values: form.values,
+				acceptedTerms: form.acceptedTerms,
 				lat: position?.lat,
 				lon: position?.lon
 			});
@@ -164,31 +165,50 @@ export default function Register() {
 	};
 
 	return (
-		<div className="login-wrapper register-wrapper">
-			<h1 className="title">Create Your Account</h1>
-			<h2 className="subtitle">Complete your profile to find amazing friends!</h2>
-			<ErrorMessage>{error}</ErrorMessage>
+		<div className="page">
+			<h1 className="title">Create your account</h1>
 
-			<form onSubmit={handleSubmit} autoComplete="off" noValidate>
+			<form
+				className={`panel form${step > 2 ? " panel-wide" : ""}`}
+				onSubmit={handleSubmit}
+				autoComplete="off"
+				noValidate
+			>
+				<div className="steps">
+					<p>
+						Step {step} of {STEP_TITLES.length}
+					</p>
+					<div className="steps-bar" aria-hidden="true">
+						{STEP_TITLES.map((title, index) => (
+							<span key={title} className={index < step ? "done" : ""} />
+						))}
+					</div>
+					<h2>{STEP_TITLES[step - 1]}</h2>
+				</div>
+
 				{step === 1 && (
-					<div id="step-1">
-						<h3>Step 1: Basic Information</h3>
-						<input
-							type="text"
-							inputMode="email"
-							placeholder="Email Address"
-							aria-label="Email Address"
-							value={form.email}
-							onChange={(event) => setField("email", event.target.value)}
-						/>
-						<input
-							type="text"
-							placeholder="Display Name (First Name)"
-							aria-label="Display Name"
-							maxLength={50}
-							value={form.displayName}
-							onChange={(event) => setField("displayName", event.target.value)}
-						/>
+					<>
+						<div className="field">
+							<label htmlFor="email">Email address</label>
+							<input
+								id="email"
+								type="text"
+								inputMode="email"
+								value={form.email}
+								onChange={(event) => setField("email", event.target.value)}
+							/>
+						</div>
+						<div className="field">
+							<label htmlFor="display-name">Display name</label>
+							<input
+								id="display-name"
+								type="text"
+								placeholder="Your first name"
+								maxLength={50}
+								value={form.displayName}
+								onChange={(event) => setField("displayName", event.target.value)}
+							/>
+						</div>
 						<PasswordInput
 							label="Password"
 							autoComplete="new-password"
@@ -196,123 +216,111 @@ export default function Register() {
 							onChange={(event) => setField("password", event.target.value)}
 						/>
 						<PasswordInput
-							label="Re-enter Password"
+							label="Repeat password"
 							autoComplete="new-password"
 							value={form.confirm}
 							onChange={(event) => setField("confirm", event.target.value)}
 						/>
-						<button type="button" className="btn btn-primary" onClick={goNext}>
-							Next: Bio &amp; Location
-						</button>
-						<p>
-							<Link to="/login" className="default-text-color">
-								Already have an account? Sign in
-							</Link>
-						</p>
-					</div>
+						{/* the links open in a new tab so the form isn't lost */}
+						<label className="checkbox">
+							<input
+								type="checkbox"
+								checked={form.acceptedTerms}
+								onChange={(event) => setField("acceptedTerms", event.target.checked)}
+							/>
+							<span>
+								I am 18 or older, I agree to the{" "}
+								<Link to="/terms-of-service" target="_blank">
+									Terms of Service
+								</Link>{" "}
+								and I have read the{" "}
+								<Link to="/privacy-policy" target="_blank">
+									Privacy Policy
+								</Link>
+								.
+							</span>
+						</label>
+					</>
 				)}
 
 				{step === 2 && (
-					<div id="step-2">
-						<h3>Step 2: Tell us about yourself</h3>
-						<textarea
-							placeholder="Write a short bio about yourself..."
-							aria-label="Bio"
-							rows={3}
-							maxLength={500}
-							className="form-textarea"
-							value={form.bio}
-							onChange={(event) => setField("bio", event.target.value)}
-						/>
-
-						<div className="profile-pic-section">
-							<h4>Add a Profile Picture (Optional)</h4>
-							<input
-								type="file"
-								aria-label="Profile picture"
-								accept="image/png, image/jpeg"
-								className="file-input"
-								onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+					<>
+						<div className="field">
+							<label htmlFor="bio">Bio (optional)</label>
+							<textarea
+								id="bio"
+								placeholder="Write a little about yourself"
+								rows={4}
+								maxLength={500}
+								value={form.bio}
+								onChange={(event) => setField("bio", event.target.value)}
 							/>
-							<div id="profile-pic-preview">
-								{photoPreview && <img src={photoPreview} alt="Profile preview" />}
-							</div>
 						</div>
-
-						<div className="location-section">
-							<p>📍 We need your location to help you find friends nearby</p>
-							<button type="button" className="btn btn-secondary" onClick={findLocation}>
-								Get My Location
-							</button>
-							<div id="location-status" role="status">
-								{locationStatus}
-							</div>
+						<div className="field">
+							<span className="field-label">Profile picture (optional)</span>
+							<PhotoPicker photo={photo} onChange={setPhoto} />
 						</div>
-
-						<StepButtons onBack={goBack} onNext={goNext} nextLabel="Next: Interests" />
-					</div>
+						<div className="field">
+							<span className="field-label">Location (optional)</span>
+							<p className="muted">
+								We use it to suggest friends nearby. Other people never see
+								exactly where you are.
+							</p>
+							<div>
+								<button
+									type="button"
+									className="btn btn-secondary btn-small"
+									onClick={findLocation}
+								>
+									Share my location
+								</button>
+							</div>
+							<div role="status">{locationStatus}</div>
+						</div>
+					</>
 				)}
 
+				{step > 2 && (
+					<p className="form-note">
+						Choose up to {options.maxRanked} and rank them in order of importance
+						(1 = most important).
+					</p>
+				)}
 				{step === 3 && (
-					<div id="step-3">
-						<h3>Step 3: Select &amp; Rank Your Interests</h3>
-						<p>
-							Choose up to {options.maxRanked} interests and rank them in order
-							of importance (1 = most important):
-						</p>
-						<RankedPicker
-							options={options.interests}
-							max={options.maxRanked}
-							value={form.interests}
-							onChange={(list) => setField("interests", list)}
-						/>
-						<StepButtons onBack={goBack} onNext={goNext} nextLabel="Next: Values" />
-					</div>
+					<RankedPicker
+						options={options.interests}
+						max={options.maxRanked}
+						value={form.interests}
+						onChange={(list) => setField("interests", list)}
+					/>
+				)}
+				{step === 4 && (
+					<RankedPicker
+						options={options.values}
+						max={options.maxRanked}
+						value={form.values}
+						onChange={(list) => setField("values", list)}
+					/>
 				)}
 
-				{step === 4 && (
-					<div id="step-4">
-						<h3>Step 4: Select &amp; Rank Your Values</h3>
-						<p>
-							Choose up to {options.maxRanked} values and rank them in order of
-							importance (1 = most important):
-						</p>
-						<RankedPicker
-							options={options.values}
-							max={options.maxRanked}
-							value={form.values}
-							onChange={(list) => setField("values", list)}
-						/>
-						<div className="step-buttons">
-							<button type="button" className="btn btn-secondary" onClick={goBack}>
-								Previous
-							</button>
-							<button type="submit" className="btn btn-primary" disabled={submitting}>
-								{submitting ? "Creating account..." : "Create Account"}
-							</button>
-						</div>
-					</div>
+				<ErrorMessage>{error}</ErrorMessage>
+				<div className="btn-group">
+					{step > 1 && (
+						<button type="button" className="btn btn-secondary" onClick={goBack}>
+							Back
+						</button>
+					)}
+					{/* handleSubmit goes to the next step until the last one */}
+					<button type="submit" className="btn btn-primary" disabled={submitting}>
+						{step < 4 ? "Next" : submitting ? "Creating account..." : "Create account"}
+					</button>
+				</div>
+				{step === 1 && (
+					<p className="form-note">
+						Already have an account? <Link to="/login">Sign in</Link>
+					</p>
 				)}
 			</form>
-		</div>
-	);
-}
-
-interface StepButtonsProps {
-	onBack: () => void;
-	onNext: () => void;
-	nextLabel: string;
-}
-
-function StepButtons({ onBack, onNext, nextLabel }: StepButtonsProps) {
-	return (
-		<div className="step-buttons">
-			<button type="button" className="btn btn-secondary" onClick={onBack}>
-				Previous
-			</button>
-			<button type="button" className="btn btn-primary" onClick={onNext}>
-				{nextLabel}
-			</button>
 		</div>
 	);
 }

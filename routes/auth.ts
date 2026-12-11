@@ -48,6 +48,13 @@ router.post("/auth/register", registerLimiter.middleware, async (req, res) => {
 	const displayName = cleanText(req.body.displayName, 50);
 	if (!displayName) throw new HttpError(400, "Please enter a display name.");
 
+	if (req.body.acceptedTerms !== true) {
+		throw new HttpError(
+			400,
+			"Please confirm that you are 18 or older and agree to the Terms of Service."
+		);
+	}
+
 	const username = email.trim().toLowerCase();
 	if (await User.exists({ username })) {
 		throw new HttpError(409, "An account with that email already exists.");
@@ -61,7 +68,8 @@ router.post("/auth/register", registerLimiter.middleware, async (req, res) => {
 		displayName,
 		bio: cleanText(req.body.bio, 500),
 		interests: cleanRankedList(req.body.interests, INTEREST_NAMES),
-		values: cleanRankedList(req.body.values, VALUE_NAMES)
+		values: cleanRankedList(req.body.values, VALUE_NAMES),
+		termsAcceptedAt: new Date()
 	});
 	const location = parseLocation(req.body.lat, req.body.lon);
 	if (location) user.location = location;

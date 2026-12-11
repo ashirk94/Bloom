@@ -1,5 +1,6 @@
 import {
 	createContext,
+	startTransition,
 	useCallback,
 	useContext,
 	useEffect,
@@ -18,6 +19,7 @@ export interface RegisterFields {
 	bio: string;
 	interests: string[];
 	values: string[];
+	acceptedTerms: boolean;
 	lat?: number;
 	lon?: number;
 }
@@ -30,7 +32,9 @@ interface AuthValue {
 	loading: boolean;
 	login: (email: string, password: string) => Promise<void>;
 	register: (fields: RegisterFields) => Promise<void>;
-	logout: () => Promise<void>;
+	// `leave` goes to another page once it worked
+	logout: (leave: () => void) => Promise<void>;
+	deleteAccount: (password: string, leave: () => void) => Promise<void>;
 }
 
 // Context lets distant components share data without passing props through
@@ -65,16 +69,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		setUser(data.user);
 	}, []);
 
-	const logout = useCallback(async () => {
-		await api<OkResponse>("/auth/logout", { method: "POST" });
-		setUser(null);
+	// Leaving the page and forgetting the user have to happen in one update.
+	// Otherwise a private page notices that nobody is signed in while it is
+	// still showing, and sends people to the login page instead. React Router
+	// navigates inside a "transition" (an update that may wait), so this does
+	// the same, which lets React apply both together.
+	const signedOut = useCallback((leave: () => void) => {
+		leave();
+		startTransition(() => setUser(null));
 	}, []);
+
+	const logout = useCallback(
+		async (leave: () => void) => {
+			await api<OkResponse>("/auth/logout", { method: "POST" });
+			signedOut(leave);
+		},
+		[signedOut]
+	);
+
+	const deleteAccount = useCallback(
+		async (password: string, leave: () => void) => {
+			await api<OkResponse>("/me", { method: "DELETE", body: { password } });
+			signedOut(leave);
+		},
+		[signedOut]
+	);
 
 	// useMemo keeps the same object between renders unless something in it
 	// changed, so components using the context don't re-render needlessly
 	const value = useMemo(
-		() => ({ user, setUser, loading, login, register, logout }),
-		[user, loading, login, register, logout]
+		() => ({ user, setUser, loading, login, register, logout, deleteAccount }),
+		[user, loading, login, register, logout, deleteAccount]
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

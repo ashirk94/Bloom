@@ -4,15 +4,14 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { ChatProvider } from "./context/ChatContext";
+import { ConfirmProvider } from "./context/ConfirmContext";
 
-// the original stylesheets, unchanged, so the design stays the same
-import "./styles/styles.css";
-import "./styles/friends.css";
-import "./styles/design.css";
-import "./styles/fineTuning.css";
-import "./styles/profile.css";
-// small additions made for the React version
-import "./styles/app.css";
+// base.css holds the colors and the shared pieces (buttons, forms, panels);
+// the other files only arrange them
+import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/components.css";
+import "./styles/chat.css";
 
 // Providers wrap the app so any component inside can ask "who is logged in?"
 // (AuthProvider) or "do I have unread messages?" (ChatProvider).
@@ -23,7 +22,9 @@ createRoot(document.getElementById("root")!).render(
 		<BrowserRouter>
 			<AuthProvider>
 				<ChatProvider>
-					<App />
+					<ConfirmProvider>
+						<App />
+					</ConfirmProvider>
 				</ChatProvider>
 			</AuthProvider>
 		</BrowserRouter>

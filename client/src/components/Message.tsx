@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 export function ErrorMessage({ children }: { children?: ReactNode }) {
 	if (!children) return null;
 	return (
-		<div className="error-msg" role="alert">
-			❌ {children}
+		<div className="banner banner-error" role="alert">
+			{children}
 		</div>
 	);
 }
@@ -13,8 +13,8 @@ export function ErrorMessage({ children }: { children?: ReactNode }) {
 export function SuccessMessage({ children }: { children?: ReactNode }) {
 	if (!children) return null;
 	return (
-		<div className="success-msg" role="status">
-			✅ {children}
+		<div className="banner banner-success" role="status">
+			{children}
 		</div>
 	);
 }

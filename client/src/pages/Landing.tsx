@@ -1,36 +1,32 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function Landing() {
+	const { user } = useAuth();
+
 	return (
-		<div className="landing-wrapper">
+		<div className="landing">
 			{/* <picture> lets the browser choose the artwork that fits the
-			    window. A script used to do this by reading the size of the
-			    whole screen, so resizing the window never changed anything. */}
+			    window. The words are part of the picture, so the alt text has
+			    to say them for people who can't see it. */}
 			<picture>
-				<source media="(max-width: 414px)" srcSet="/images/mobile-breakpoint.jpg" />
-				<source media="(max-width: 833px)" srcSet="/images/medium-breakpoint.jpg" />
+				<source media="(max-width: 600px)" srcSet="/images/mobile-breakpoint.jpg" />
+				<source media="(max-width: 900px)" srcSet="/images/medium-breakpoint.jpg" />
 				<img
 					src="/images/landing-page.jpg"
-					alt="Bloom: find friends through shared interests and values"
-					className="background"
+					alt="Welcome to Bloom. Create a profile with your top five interests and values, get recommendations for potential friends near you, and start chatting once you're connected."
 				/>
 			</picture>
-			<div className="landing-content">
-				<div className="btn-group">
-					<Link to="/register" className="btn btn-primary">
-						YES, SIGN ME UP!
+			<div className="landing-action">
+				{user ? (
+					<Link to="/meet" className="btn btn-primary">
+						Find friends
 					</Link>
-				</div>
-				<div className="landing-more">
-					<Link to="/about">I want to learn more.</Link>
-				</div>
-				<div className="copyright">
-					<Link to="/privacy-policy">Privacy Policy</Link>
-					<p>&nbsp;&nbsp;|&nbsp;&nbsp;</p>
-					<Link to="/terms-of-service">Terms of Service</Link>
-					<p>&nbsp;&nbsp;|&nbsp;&nbsp;</p>
-					<p>Copyright &copy; 2023-{new Date().getFullYear()} Bloom App</p>
-				</div>
+				) : (
+					<Link to="/register" className="btn btn-primary">
+						Yes, sign me up!
+					</Link>
+				)}
 			</div>
 		</div>
 	);
