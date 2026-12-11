@@ -109,3 +109,7 @@ dist
 
 # React production build
 client/dist
+
+# Playwright
+playwright-report
+test-results
