@@ -67,7 +67,7 @@ export interface Match {
 	compatibility: number;
 	sharedInterests: string[];
 	sharedValues: string[];
-	distanceKm: number | null;
+	distanceMiles: number | null;
 }
 
 // ---------- API responses, one per route ----------

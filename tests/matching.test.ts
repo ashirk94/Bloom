@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-	distanceKm,
+	distanceMiles,
 	rankedOverlap,
 	scoreMatch,
 	rankMatches,
@@ -9,17 +9,17 @@ import {
 } from "../utilities/matching.ts";
 
 const PORTLAND: Coordinates = [-122.68, 45.52]; // [longitude, latitude]
-const BEAVERTON: Coordinates = [-122.8, 45.49]; // about 10 km from Portland
-const SEATTLE: Coordinates = [-122.33, 47.61]; // about 235 km from Portland
+const BEAVERTON: Coordinates = [-122.8, 45.49]; // about 6 miles from Portland
+const SEATTLE: Coordinates = [-122.33, 47.61]; // about 145 miles from Portland
 
-describe("distanceKm", () => {
+describe("distanceMiles", () => {
 	test("is zero for the same point", () => {
-		expect(distanceKm(PORTLAND, PORTLAND)).toBe(0);
+		expect(distanceMiles(PORTLAND, PORTLAND)).toBe(0);
 	});
 
-	test("measures real distances in kilometers", () => {
-		expect(distanceKm(PORTLAND, SEATTLE)).toBeGreaterThan(225);
-		expect(distanceKm(PORTLAND, SEATTLE)).toBeLessThan(245);
+	test("measures real distances in miles", () => {
+		expect(distanceMiles(PORTLAND, SEATTLE)).toBeGreaterThan(140);
+		expect(distanceMiles(PORTLAND, SEATTLE)).toBeLessThan(152);
 	});
 });
 
@@ -123,9 +123,19 @@ describe("rankMatches", () => {
 		const matches = rankMatches(
 			me,
 			[person("far", { interests: me.interests, coordinates: SEATTLE })],
-			{ maxDistanceKm: 50 }
+			{ maxDistanceMiles: 50 }
 		);
 		expect(matches).toHaveLength(0);
+	});
+
+	test("searches 50 miles around by default", () => {
+		// one degree of latitude is about 69 miles
+		const north = (miles: number): Coordinates => [PORTLAND[0], PORTLAND[1] + miles / 69];
+		const matches = rankMatches(me, [
+			person("45 miles", { coordinates: north(45) }),
+			person("55 miles", { coordinates: north(55) })
+		]);
+		expect(matches.map((m) => m.candidate.name)).toEqual(["45 miles"]);
 	});
 
 	test("leaves out people with no location", () => {

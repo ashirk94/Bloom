@@ -58,6 +58,9 @@ const UserSchema = new mongoose.Schema(
 	}
 );
 
+// Lets MongoDB find the people near a point without reading every user
+UserSchema.index({ location: "2dsphere" });
+
 const User = mongoose.model("User", UserSchema);
 
 // The type of a user loaded from the database, worked out by Mongoose from

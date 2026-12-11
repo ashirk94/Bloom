@@ -54,8 +54,8 @@ function MatchSummary({ match }: { match: Match }) {
 	return (
 		<div className="match-summary">
 			<span className="match-badge">{match.compatibility}% match</span>
-			{match.distanceKm !== null && (
-				<span className="match-distance">within {match.distanceKm} km</span>
+			{match.distanceMiles !== null && (
+				<span className="match-distance">within {match.distanceMiles} miles</span>
 			)}
 			{shared.length > 0 && (
 				<div className="match-shared">You both chose: {shared.join(", ")}</div>

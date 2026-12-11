@@ -5,7 +5,7 @@ import { currentUser, isAuth } from "../utilities/authMiddleware.ts";
 import { HttpError } from "../utilities/errors.ts";
 import { publicUser } from "../utilities/serialize.ts";
 import { hasLiked, relationship } from "../utilities/connections.ts";
-import { rankMatches } from "../utilities/matching.ts";
+import { EARTH_RADIUS_MILES, rankMatches } from "../utilities/matching.ts";
 import type {
 	LikeResponse,
 	MatchesResponse,
@@ -15,10 +15,11 @@ import type {
 
 const router = Router();
 
-const MAX_DISTANCE_KM = 50;
+const MAX_DISTANCE_MILES = 50;
+
 // Demo mode matches everyone, wherever they are (handy for showing the app
 // off when there are only a few accounts)
-const DEMO_MODE = process.env.DEMO_MODE === "true";
+const isDemoMode = () => process.env.DEMO_MODE === "true";
 
 // Every route below needs a logged in user
 router.use(["/matches", "/connections", "/requests", "/users"], isAuth);
@@ -39,12 +40,36 @@ router.param("id", (req, res, next, id: string) => {
 // People I might want to be friends with, best match first
 router.get("/matches", async (req, res) => {
 	const me = currentUser(req);
+	const demoMode = isDemoMode();
+	const myCoordinates = me.getCoordinates();
+
+	if (!demoMode && !myCoordinates) {
+		res.json({ needsLocation: true, matches: [] } satisfies MatchesResponse);
+		return;
+	}
+
+	// Let the database pick out the people nearby. Reading everyone and
+	// measuring the distances here took over a second with 50,000 users, and
+	// no other request could be answered meanwhile (see scripts/benchmark.ts).
+	// MongoDB wants the radius as an angle: the distance divided by the
+	// radius of the Earth.
+	const nearby =
+		demoMode || !myCoordinates
+			? {}
+			: {
+					location: {
+						$geoWithin: {
+							$centerSphere: [myCoordinates, MAX_DISTANCE_MILES / EARTH_RADIUS_MILES]
+						}
+					}
+				};
 
 	// not me, nobody I already sent a request to, and nobody who already
 	// sent me one (those are on the Requests page)
 	const candidates = await User.find({
 		_id: { $nin: [me._id, ...me.likedBy] },
-		likedBy: { $ne: me._id }
+		likedBy: { $ne: me._id },
+		...nearby
 	}).select("displayName bio interests values location updatedAt");
 
 	const toMatchable = (user: UserDocument) => ({
@@ -55,23 +80,23 @@ router.get("/matches", async (req, res) => {
 	});
 
 	const matches = rankMatches(toMatchable(me), candidates.map(toMatchable), {
-		maxDistanceKm: MAX_DISTANCE_KM,
-		ignoreDistance: DEMO_MODE
+		maxDistanceMiles: MAX_DISTANCE_MILES,
+		ignoreDistance: demoMode
 	});
 
 	res.json({
-		needsLocation: !DEMO_MODE && !me.getCoordinates(),
+		needsLocation: false,
 		matches: matches.map((match) => ({
 			user: publicUser(match.candidate.user),
 			compatibility: match.compatibility,
 			sharedInterests: match.sharedInterests,
 			sharedValues: match.sharedValues,
-			// rounded up to the nearest 5 km: an exact distance could be used
+			// rounded up to the nearest 5 miles: an exact distance could be used
 			// to work out where someone lives
-			distanceKm:
-				match.distanceKm === null
+			distanceMiles:
+				match.distanceMiles === null
 					? null
-					: Math.max(5, Math.ceil(match.distanceKm / 5) * 5)
+					: Math.max(5, Math.ceil(match.distanceMiles / 5) * 5)
 		}))
 	} satisfies MatchesResponse);
 });
