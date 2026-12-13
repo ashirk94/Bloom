@@ -187,4 +187,8 @@ It only adds the new fields and never deletes the old ones.
 
 Built by [Alan Shirk](https://github.com/ashirk94). Logo, artwork and original UI/UX design by [Sarah Martin](https://www.sarahmartinart.com/).
 
-Released under the [MIT License](LICENSE).
+## License
+
+Copyright © 2026 Alan Shirk. All rights reserved.
+
+This software is proprietary. See the [LICENSE](LICENSE) file for details.
